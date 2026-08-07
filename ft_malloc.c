@@ -43,12 +43,12 @@ void	*malloc( size_t size )
 
 	if (size <= (allocator.VMEM_PAGE_SIZE / 8)) //512 caso VMEM_PAGE_SIZE == 4096
 	{
-		if (!allocator.zones.tiny && !create_malloc_zone( &allocator.zones.tiny, allocator.VMEM_PAGE_SIZE * 13 ))
+		if (!allocator.zones.tiny && !create_malloc_zone( &allocator.zones.tiny, allocator.VMEM_PAGE_SIZE * N_TINY_PAGES ))
 			return (NULL);
 	}
 	else if (size <= allocator.VMEM_PAGE_SIZE)
 	{
-		if (!allocator.zones.small && !create_malloc_zone( &allocator.zones.small, allocator.VMEM_PAGE_SIZE * 101 ))
+		if (!allocator.zones.small && !create_malloc_zone( &allocator.zones.small, allocator.VMEM_PAGE_SIZE * N_SMALL_PAGES ))
 			return (NULL);
 	}
 	else

@@ -16,7 +16,15 @@
 # include <stdlib.h>
 # include <unistd.h>
 
-# define CLEAN_SIZE_FLAGS 0xFFFFFFFFFFFFFFF0
+//RBT macros
+# define SIZE_BITS_ONLY	0xFFFFFFFFFFFFFFF0
+
+# define TURN_BIT_TO_RED	0xFFFFFFFFFFFFFFFE
+# define TURN_BIT_TO_BLACK	0x1
+
+//Memory Zones macros
+# define N_SMALL_PAGES		101
+# define N_TINY_PAGES		13
 
 /*
 	É uma má ideia usar bit-fields em uma union com um tipo maior, porque a linguagem C não define
@@ -60,7 +68,10 @@ flags, oque é uma ótima ideia, e pretendo integrar também no meu projecto.
 
 Pretendo ter duas estruturas uma a representar um bloco ocupado e uma a representar um bloco livre.
 
-No bloco ocupado até agora só tenho o size_t que é o size, e não sei oque fazer com as flags... Por enquanto.
+No bloco ocupado até agora só tenho o size_t que é o size, e não sei oque fazer com as flags... Por enquanto
+Múcua!!!!!!!!!!!!!!!!!!!!! Obrigado Senhor, kkk, decidi adicionar algo novo, em vez de apenas, size_t pretendo adicionar um ponteiro
+para a estrutura do metadata alocado anterior, para assim facilitar a liberação, e a mesclagem de blocos livres, podendo ir para a
+frente com o size_t, e para trás com o ponteiro, mas ainda me falta organizar bem as ideias
 
 Nos blocos livres, Tenho uma árvore RBT, que vai servir para ordenar os blocos livres, facilitando a busca, e remoção, por O(log n)
 E sendo que o minimo possivel de tamanho para um bloco alocado serão 32 bytes, primeiro porcausa do size_t + padding que vai equivaler
@@ -70,24 +81,21 @@ o tamanho de um free_chunk kkkk, brilhante! THANKS LORD!!! (Mas como disse Salom
 alguém já pensou nisso kkk)
 */
 
-enum	e_mdata
-{
-	CURR_IN_USE = 0b001,
-};
-
-enum	e_free_chunk
-{
-	RED_NODE   = 0b0000, 
-	BLACK_NODE = 0b0001,
-};
-
 typedef struct s_free_mdata
 {
-	size_t			size;
+	size_t			data;
 	struct s_free_mdata	*parent;
 	struct s_free_mdata	*right;
 	struct s_free_mdata	*left;
 }	t_free_mdata;
+
+typedef struct s_allocated_mdata
+{
+	size_t 				size;
+	//struct s_allocated_mdata	*next_chunk;
+	struct s_allocated_mdata	*prev_chunk;
+}	t_allocated_mdata;
+
 
 typedef struct s_malloc
 {
