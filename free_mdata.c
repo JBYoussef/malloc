@@ -59,7 +59,22 @@ t_free_mdata	*fix_zig_zag_case( char const curr_is_left, t_free_mdata *curr_son,
 	return (fix_in_line_case( curr_is_left, curr_son, curr_father ));
 }
 
-void	insert_free( t_free_mdata *new_node, t_free_mdata **rbt )
+int	set_brother_addr( t_free_mdata *father, t_free_mdata **brother, t_free_mdata *curr )
+{
+	*brother = NULL;
+	if (father)
+		return (0);
+
+	if (curr == father->left)
+	{
+		*brother = father->right;
+		return (1);
+	}
+	*brother = father->left;
+	return (0);
+}
+
+void	insert_free_chunk( t_free_mdata *new_node, t_free_mdata **rbt )
 {
 	t_free_mdata	*curr;
 	t_free_mdata	*curr_father;
@@ -82,13 +97,7 @@ void	insert_free( t_free_mdata *new_node, t_free_mdata **rbt )
 		curr = *curr_son;
 		curr_size = curr->data & SIZE_BITS_ONLY;
 		curr_father = curr->prev;
-		if (curr_father)
-		{
-			if ((curr_is_left = curr_father->left == curr))
-				curr_brother = curr_father->right;
-			else
-				curr_brother = curr_father->left;
-		}
+		curr_is_left = set_brother_addr( curr_father, &curr_brother, curr );
 		if ((curr_son_is_left = new_node_size <= curr_size))
 			curr_son = &(*curr)->left;
 		else
@@ -99,7 +108,7 @@ void	insert_free( t_free_mdata *new_node, t_free_mdata **rbt )
 	new_node->right = NULL;
 	new_node->data |= RED_NODE;
 	*curr_son = new_node;
-	while (curr->parent)
+	while (curr_father || *curr_son == new_node)
 	{
 		if (curr->data & RED_NODE)
 		{
@@ -110,11 +119,15 @@ void	insert_free( t_free_mdata *new_node, t_free_mdata **rbt )
 				curr_father->data &= BIT_TO_RED;
 				curr = curr_father;
 			}
-			else if ((curr_is_left && curr_son_is_left) || (!curr_is_left && !curr_son_is_left)) // ROTATION CASE
+			else if (curr_is_left == curr_son_is_left) // ROTATION CASE
 				curr = fix_in_line_case( curr_is_left, curr, curr_father );
 			else //ZIG ZAG CASE
 				curr = fix_zig_zag_case( curr_is_left, curr_son, curr, curr_father );
 		}
+		curr_father = curr->parent;
+		curr_is_left = set_brother_addr( curr_father, &curr_brother, curr );
+		*curr_son
 	}
+	curr->data |= BIT_TO_BLACK;
 	//NO FIM ACTUALIZAR **rbt COM O O ULTIMO curr OU SEJA O NOVO TOPO
 }
