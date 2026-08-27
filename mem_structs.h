@@ -93,6 +93,8 @@ Pretendo ter duas estruturas para representar memória destinada à uso, uma a r
 	evitando que a mesma memoria livre consecutiva esteja desnecessariamente fragmentada em vários nós, o que aumentaria a complexidade desnecessariamente, Se bem que o pior cenário já é apenas O(log n) kkkkkkkk!!!
 	É apartir deste raciocínio que pela inspiração divina, e pela Graça De Deus que eu tive uma ideia Brilhante! Armazenar também o endereço do anterior, para alem do size, com as flags, mas armazená-lo
 	em um inteiro sem sinal de 64 bits, desse jeito tenho o endereço e padding automaticamente, tendo certeza que em qualquer arquitetura começarão em endereços multiplos de 16.
+	
+	Mudei de ideia, vou usar ponteiro para a propria estrutura em vez de uint64_t, assim fica mais "fácil", não tenho de fazer  casting e etc.
 
 	Code:
 		struct s_allocated_mdata
@@ -121,8 +123,8 @@ typedef struct s_chunk_data
 
 typedef struct s_allocated_mdata
 {
-	t_chunk_data	data;
-	uint64_t	prev_chunk;
+	t_chunk_data			data;
+	struct s_allocated_mdata	*prev_chunk;
 }	t_allocated_mdata;
 
 typedef struct s_free_mdata
