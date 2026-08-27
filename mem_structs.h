@@ -113,6 +113,8 @@ Pretendo ter duas estruturas para representar memória destinada à uso, uma a r
 	no byte 32, atribuo o valor 16 ao size, ou seja, 16 do metadata, + 16 do size mínimo de um bloco = 32 bytes, exatamente
 	o tamanho de um free_chunk kkkk, brilhante! THANKS LORD!!! (Mas como disse Salomão, nada debaixo do sol, é novo, então muito provavelmente
 	alguém já pensou nisso kkk)
+
+	Para os filhos do nó vou usar um array de 2 posições, para mim é melhor assim.
 */
 
 typedef struct s_chunk_data
